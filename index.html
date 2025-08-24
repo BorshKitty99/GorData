@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Гор - Данные (исправлено)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --bg-primary:#0a0a0a;--bg-secondary:#111111;--bg-tertiary:#1a1a1a;
+            --accent-blue:#0ea5e9;--accent-purple:#8b5cf6;
+            --text-primary:#ffffff;--text-secondary:#a3a3a3;--text-muted:#525252;
+            --border:#262626;--success:#10b981;--warning:#f59e0b;--error:#ef4444;
+            --card-padding:1.25rem;--card-radius:14px;--card-bg:linear-gradient(180deg,#0f2538,#081625);
+            --card-text-color:#e6eef6;--muted-color:#bfc9d3;--gap:0.75rem;
+        }
+        body{
+            font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+            background:var(--bg-primary);color:var(--text-primary);
+            min-height:100vh;font-weight:400;line-height:1.5;
+            -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+            display:flex;justify-content:center;align-items:center;padding:20px;
+        }
+        .container{
+            max-width:1100px;width:100%;background:var(--bg-secondary);
+            border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.3);
+            position:relative;
+        }
+        .container::before{
+            content:'';position:absolute;top:0;left:0;right:0;height:200px;
+            background:linear-gradient(135deg,var(--accent-blue) 0%,var(--accent-purple) 100%);
+            opacity:.05;z-index:0;
+        }
+        .header{padding:40px 24px 20px;text-align:center;position:relative;z-index:1}
+        .app-icon{width:80px;height:80px;margin:0 auto 20px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));border-radius:20px;box-shadow:0 8px 32px rgba(14,165,233,.3)}
+        .app-icon::before{content:'';position:absolute;inset:2px;background:var(--bg-secondary);border-radius:18px;z-index:1}
+        .app-icon svg{width:40px;height:40px;z-index:2;filter:drop-shadow(0 2px 8px rgba(14,165,233,.5))}
+        .app-title{font-size:1.75rem;font-weight:800;color:var(--text-primary);margin-bottom:8px;letter-spacing:-.025em;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .nav-section{padding:0 24px 24px;position:relative;z-index:1}
+        .nav-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--bg-tertiary);padding:4px;border-radius:16px;border:1px solid var(--border)}
+        .nav-btn{background:transparent;border:none;color:var(--text-secondary);padding:16px 20px;border-radius:12px;font-family:'Inter',sans-serif;font-weight:600;font-size:.875rem;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);position:relative}
+        .nav-btn::before{content:'';position:absolute;inset:0;border-radius:12px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));opacity:0;transition:opacity .25s ease}
+        .nav-btn span{position:relative;z-index:1}
+        .nav-btn.active{color:var(--text-primary);box-shadow:0 4px 16px rgba(14,165,233,.2)}
+        .nav-btn.active::before{opacity:1}
+        .main-content{display:grid;grid-template-columns:1fr 420px;gap:24px;padding:0 24px 40px;position:relative;z-index:1}
+        .form-section,.document-section{background:var(--bg-tertiary);border-radius:16px;padding:24px;border:1px solid var(--border);transition:all .3s ease}
+        .document-section{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-height:560px}
+        .document-container{display:none;width:100%}
+        .document-container.active{display:block;animation:fadeInUp .4s cubic-bezier(.4,0,.2,1)}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        .document-header{text-align:center;margin-bottom:24px}
+        .document-title{font-size:1.5rem;font-weight:700;color:var(--text-primary);margin-bottom:8px;letter-spacing:-.025em}
+        .document-type{font-size:.8rem;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.1em}
+        .field-group{margin-bottom:20px}
+        .field-label{display:block;margin-bottom:8px;font-weight:500;color:var(--text-primary);font-size:.875rem}
+        .field-input{width:100%;padding:14px 16px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;color:var(--text-primary);font-size:1rem;font-family:'Inter',sans-serif;transition:all .25s ease;font-weight:400}
+        .field-input:focus{outline:none;border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(14,165,233,.1)}
+        .field-input::placeholder{color:var(--text-muted);font-weight:400}
+        .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        .photo-section{display:flex;justify-content:center;margin-bottom:24px}
+        .photo-upload{width:120px;height:150px;background:var(--bg-secondary);border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .25s ease;overflow:hidden;position:relative}
+        .photo-preview{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+        .photo-preview img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+        .photo-placeholder{text-align:center;color:var(--text-muted);font-size:.8rem;font-weight:500}
+
+        /* Исправленное поле для подписи */
+        .signature-section{margin-top:1.5rem;margin-bottom:1rem}
+        .signature-pad{width:100%;height:140px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;cursor:crosshair;display:block;transition:border-color .25s ease;touch-action:none}
+        .signature-controls{display:flex;justify-content:center;margin-top:12px}
+        .btn-small{background:transparent;border:1px solid var(--border);color:var(--text-secondary);padding:8px 16px;border-radius:8px;font-size:.75rem;font-weight:500;cursor:pointer;transition:all .25s ease}
+
+        .action-button{width:100%;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));border:none;color:var(--text-primary);padding:16px 24px;border-radius:12px;font-family:'Inter',sans-serif;font-weight:600;font-size:1rem;cursor:pointer;transition:all .25s ease;margin-top:20px;box-shadow:0 8px 24px rgba(14,165,233,.3);position:relative;overflow:hidden}
+        .action-button span{position:relative;z-index:1}
+
+        /* Исправленные карточки документов */
+        .doc-card{
+            padding:var(--card-padding);border-radius:var(--card-radius);position:relative;
+            background:var(--card-bg);color:var(--card-text-color);
+        }
+        .doc-card .photo{
+            width:96px;height:120px;min-width:96px;overflow:hidden;border-radius:8px;
+            background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);
+            z-index:2;position:relative;box-shadow:0 6px 18px rgba(0,0,0,0.45);
+            display:flex;align-items:center;justify-content:center;
+        }
+        .doc-card .photo img{
+            width:100%;height:100%;object-fit:cover;display:block;
+        }
+        .doc-card .info{
+            display:flex;flex-direction:column;gap:.75rem;line-height:1.4;
+        }
+        .doc-card .row{
+            display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start;margin-bottom:.5rem;
+        }
+        .doc-card .label{
+            color:var(--muted-color);font-size:.9rem;width:40%;word-break:break-word;font-weight:500;
+        }
+        .doc-card .value{
+            color:var(--card-text-color);font-size:.95rem;text-align:left;flex:1;word-break:break-word;
+        }
+        .doc-card h1, .doc-card h2, .doc-card h3{
+            font-size:clamp(1.1rem,4.2vw,1.6rem);margin:0 0 .8rem 0;word-break:break-word;
+        }
+
+        /* Паспорт */
+        .passport-preview{
+            width:320px;height:450px;background:var(--card-bg);
+            border-radius:16px;padding:20px;position:relative;
+            box-shadow:0 10px 30px rgba(0,0,0,.4);color:var(--card-text-color);
+            font-family:'Inter',sans-serif;transform:perspective(1000px) rotateY(5deg);
+            transition:transform .3s ease;overflow:hidden;
+            border:1px solid rgba(255,255,255,.1);
+            margin-bottom:18px;
+        }
+        .passport-cover{
+            position:absolute;top:0;left:0;right:0;bottom:0;
+            background:linear-gradient(135deg,#0d2b4f,#003366);border-radius:16px;
+            display:flex;flex-direction:column;justify-content:center;align-items:center;
+            color:white;padding:20px;text-align:center;z-index:2;
+        }
+        .passport-content{
+            display:block;position:relative;z-index:1;height:100%;overflow:hidden;
+            padding:10px;
+        }
+        .passport-header{text-align:center;margin-bottom:15px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:8px}
+        .passport-body{display:flex;flex-direction:column;gap:.5rem}
+        .passport-body .top{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem}
+        .passport-body .photo{
+            width:100px;height:120px;background:#2a2a2a;display:flex;align-items:center;
+            justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:5px;overflow:hidden;
+            min-width:100px;position:relative;z-index:2;
+        }
+        .passport-body .photo img{width:100%;height:100%;object-fit:cover;display:block}
+        .passport-data{display:flex;margin-bottom:8px;gap:.5rem}
+        .passport-data-label{font-weight:600;min-width:120px;opacity:.8;font-size:.85rem}
+        .passport-data-value{flex:1;word-break:break-word;font-size:.85rem}
+        .passport-signature{margin-top:15px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px;text-align:center}
+        .passport-signature canvas{border-bottom:1px solid rgba(255,255,255,.5);width:180px;height:40px;margin:0 auto;background:transparent}
+
+        /* Водительские права - улучшенная компоновка */
+        .license-preview{
+            width:360px;min-height:280px;background:var(--card-bg);
+            border-radius:16px;padding:15px;position:relative;
+            box-shadow:0 10px 30px rgba(0,0,0,.4);color:var(--card-text-color);
+            font-family:'Inter',sans-serif;transform:perspective(1000px) rotateX(5deg);
+            transition:transform .3s ease;overflow:hidden;
+            border:1px solid rgba(255,255,255,.1);
+        }
+        .license-header{
+            text-align:center;margin-bottom:15px;border-bottom:2px solid rgba(255,255,255,.2);padding-bottom:8px;
+        }
+        .license-header .license-title{font-size:1rem;font-weight:700;margin-bottom:4px}
+        .license-header .license-country{font-size:.8rem;opacity:.8}
+        .license-grid{
+            display:grid;grid-template-columns:90px 1fr;gap:1rem;align-items:start;
+        }
+        .license-left .license-photo{
+            width:80px;height:100px;background:#2a2a2a;display:flex;align-items:center;
+            justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:5px;
+            overflow:hidden;position:relative;z-index:2;
+        }
+        .license-left .license-photo img{width:100%;height:100%;object-fit:cover;display:block}
+        .license-right{display:flex;flex-direction:column;gap:.4rem}
+        .license-data-row{display:flex;gap:.5rem;margin-bottom:.3rem}
+        .license-data-label{font-weight:600;min-width:85px;opacity:.8;font-size:.75rem}
+        .license-data-value{flex:1;font-size:.75rem;word-break:break-word}
+        .license-categories{
+            margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;
+        }
+        .license-category{
+            background:linear-gradient(135deg,#4cc9f0,#4361ee);color:white;
+            padding:2px 6px;border-radius:4px;font-size:.7rem;font-weight:600;
+        }
+        .license-footer{
+            position:absolute;bottom:10px;right:15px;
+        }
+        .license-footer canvas{width:100px;height:25px}
+
+        .empty-state{text-align:center;color:var(--text-muted);padding:40px 20px}
+        .view-mode{display:none;text-align:center;width:100%}
+        .edit-button{background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));border:none;color:var(--text-primary);padding:12px 24px;border-radius:8px;font-family:'Inter',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .25s ease;margin-top:20px;box-shadow:0 4px 16px rgba(14,165,233,.3)}
+
+        /* Мобильная адаптация */
+        @media (max-width:768px){
+            .main-content{grid-template-columns:1fr}
+            .nav-buttons{grid-template-columns:1fr;gap:0;padding:2px}
+            .passport-preview,.license-preview{transform:none;width:100%;max-width:320px}
+
+            .doc-card{padding:1rem}
+            .doc-card .photo{width:84px;height:108px;margin-right:.6rem}
+            .doc-card .label{width:45%;font-size:.85rem}
+            .doc-card .value{font-size:.9rem}
+
+            .passport-body .top{flex-direction:row;gap:.75rem}
+            .passport-body .photo{width:80px;height:100px;min-width:80px}
+
+            .license-grid{grid-template-columns:1fr}
+            .license-left{display:flex;gap:.6rem;align-items:flex-start;margin-bottom:1rem}
+            .license-left .license-photo{width:70px;height:88px}
+
+            .signature-pad{height:120px}
+            .field-grid{grid-template-columns:1fr;gap:12px}
+        }
+
+        @media (max-width:480px){
+            .container{margin:10px;border-radius:16px}
+            .header{padding:30px 20px 15px}
+            .main-content{padding:0 20px 30px;gap:20px}
+            .form-section,.document-section{padding:20px}
+
+            .doc-card .photo{width:76px;height:96px}
+            .passport-body .photo{width:70px;height:88px}
+            .license-left .license-photo{width:60px;height:76px}
+
+            .signature-pad{height:100px}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="app-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="url(#gradient)" stroke-width="1.5" fill="url(#fillGradient)"/>
+                    <path d="M12 8V16M8 10L16 14M16 10L8 14" stroke="white" stroke-width="1" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="fillGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:0.1" />
+                            <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:0.1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1 class="app-title">Гор - Данные</h1>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-buttons" role="tablist" aria-label="Документы">
+                <button class="nav-btn active" onclick="showDocument('passport')"><span>Паспорт</span></button>
+                <button class="nav-btn" onclick="showDocument('license')"><span>Водительские права</span></button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section" aria-live="polite">
+                <!-- Паспорт -->
+                <div id="passportForm" class="document-container active">
+                    <div class="document-header">
+                        <h2 class="document-title">Паспорт гражданина</h2>
+                        <p class="document-type">Внутренний документ</p>
+                    </div>
+
+                    <div class="photo-section">
+                        <div class="photo-upload" onclick="document.getElementById('passportPhotoInput').click()" title="Загрузить фото">
+                            <div class="photo-preview" id="passportPhotoPreview">
+                                <div class="photo-placeholder">
+                                    <div style="font-size:1.75rem;margin-bottom:6px">📷</div>
+                                    <div>Фото 3×4</div>
+                                </div>
+                            </div>
+                            <input type="file" id="passportPhotoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this,'passportPhotoPreview')"/>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Фамилия</label>
+                            <input type="text" class="field-input" id="passportSurname" placeholder="Иванов"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Имя</label>
+                            <input type="text" class="field-input" id="passportName" placeholder="Иван"/>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Отчество</label>
+                        <input type="text" class="field-input" id="passportPatronymic" placeholder="Иванович"/>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Дата рождения</label>
+                            <input type="date" class="field-input" id="passportBirthDate"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Пол</label>
+                            <select class="field-input" id="passportGender">
+                                <option value="">Выберите</option>
+                                <option value="М">Мужской</option>
+                                <option value="Ж">Женский</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Место рождения</label>
+                        <input type="text" class="field-input" id="passportBirthPlace" placeholder="г. Москва"/>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Серия и номер</label>
+                            <input type="text" class="field-input" id="passportNumber" placeholder="0000 000000"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Код подразделения</label>
+                            <input type="text" class="field-input" id="passportCode" placeholder="000-000"/>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Дата выдачи</label>
+                            <input type="date" class="field-input" id="passportIssueDate"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Кем выдан</label>
+                            <input type="text" class="field-input" id="passportIssuer" placeholder="ОВД России"/>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Адрес регистрации</label>
+                        <input type="text" class="field-input" id="passportAddress" placeholder="г. Москва, ул. Ленина, д.1, кв.1"/>
+                    </div>
+
+                    <div class="signature-section">
+                        <label class="field-label">Подпись владельца</label>
+                        <canvas class="signature-pad" id="passportSignature" width="800" height="280"></canvas>
+                        <div class="signature-controls">
+                            <button class="btn-small" onclick="clearSignature('passportSignature')">Очистить подпись</button>
+                        </div>
+                    </div>
+
+                    <button class="action-button" id="passportAction" onclick="saveDocument('passport')">
+                        <span>Создать паспорт</span>
+                    </button>
+
+                    <div class="view-mode" id="passportViewMode">
+                        <p>Паспорт уже создан</p>
+                        <button class="edit-button" onclick="editDocument('passport')">Изменить паспорт</button>
+                    </div>
+                </div>
+
+                <!-- Водительские права -->
+                <div id="licenseForm" class="document-container">
+                    <div class="document-header">
+                        <h2 class="document-title">Водительские права</h2>
+                        <p class="document-type">Выберите доступные категории</p>
+                    </div>
+
+                    <div class="photo-section">
+                        <div class="photo-upload" onclick="document.getElementById('licensePhotoInput').click()" title="Загрузить фото">
+                            <div class="photo-preview" id="licensePhotoPreview">
+                                <div class="photo-placeholder">
+                                    <div style="font-size:1.75rem;margin-bottom:6px">📷</div>
+                                    <div>Фото 3×4</div>
+                                </div>
+                            </div>
+                            <input type="file" id="licensePhotoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this,'licensePhotoPreview')"/>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Фамилия</label>
+                            <input type="text" class="field-input" id="licenseSurname" placeholder="Иванов"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Имя</label>
+                            <input type="text" class="field-input" id="licenseName" placeholder="Иван"/>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Отчество</label>
+                        <input type="text" class="field-input" id="licensePatronymic" placeholder="Иванович"/>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Дата рождения</label>
+                            <input type="date" class="field-input" id="licenseBirthDate"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Место рождения</label>
+                            <input type="text" class="field-input" id="licenseBirthPlace" placeholder="г. Москва"/>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Серия и номер</label>
+                            <input type="text" class="field-input" id="licenseNumber" placeholder="00 АА 000000"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Дата выдачи</label>
+                            <input type="date" class="field-input" id="licenseIssueDate"/>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label">Срок действия</label>
+                            <input type="date" class="field-input" id="licenseExpiryDate"/>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Кем выдано</label>
+                            <input type="text" class="field-input" id="licenseIssuer" placeholder="ГИБДД России"/>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Категории прав</label>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="A"> A</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="B"> B</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="C"> C</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="D"> D</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="BE"> BE</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="CE"> CE</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="C1"> C1</label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input type="checkbox" name="licenseCategory" value="B1"> B1</label>
+                        </div>
+                    </div>
+
+                    <div class="signature-section">
+                        <label class="field-label">Подпись владельца</label>
+                        <canvas class="signature-pad" id="licenseSignature" width="800" height="200"></canvas>
+                        <div class="signature-controls">
+                            <button class="btn-small" onclick="clearSignature('licenseSignature')">Очистить подпись</button>
+                        </div>
+                    </div>
+
+                    <button class="action-button" id="licenseAction" onclick="saveDocument('license')">
+                        <span>Создать права</span>
+                    </button>
+
+                    <div class="view-mode" id="licenseViewMode">
+                        <p>Права уже созданы</p>
+                        <button class="edit-button" onclick="editDocument('license')">Изменить права</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="document-section" aria-hidden="false">
+                <!-- Passport preview -->
+                <div class="passport-preview doc-card" id="passportPreviewCard" aria-label="Просмотр паспорта">
+                    <div class="passport-content">
+                        <div class="passport-header">
+                            <h3 style="margin:0">ПАСПОРТ</h3>
+                            <div style="font-size:.8rem;opacity:.85">Внутренний документ</div>
+                        </div>
+                        <div class="passport-body">
+                            <div class="top">
+                                <div class="photo" id="passportPreviewPhoto">
+                                    <div style="color:var(--muted-color);font-size:.9rem">Нет фото</div>
+                                </div>
+                                <div style="flex:1">
+                                    <div class="passport-data"><div class="passport-data-label">ФИО</div><div class="passport-data-value" id="p_fullname">—</div></div>
+                                    <div class="passport-data"><div class="passport-data-label">Дата рожд.</div><div class="passport-data-value" id="p_birth">—</div></div>
+                                    <div class="passport-data"><div class="passport-data-label">Пол</div><div class="passport-data-value" id="p_gender">—</div></div>
+                                </div>
+                            </div>
+
+                            <div class="passport-data"><div class="passport-data-label">Серия/№</div><div class="passport-data-value" id="p_number">—</div></div>
+                            <div class="passport-data"><div class="passport-data-label">Код подраздел.</div><div class="passport-data-value" id="p_code">—</div></div>
+                            <div class="passport-data"><div class="passport-data-label">Выдан</div><div class="passport-data-value" id="p_issuer">—</div></div>
+                            <div class="passport-data"><div class="passport-data-label">Адрес</div><div class="passport-data-value" id="p_address">—</div></div>
+
+                            <div class="passport-signature" id="p_signature_wrap">
+                                <canvas id="p_signature_view" width="180" height="40"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- License preview -->
+                <div class="license-preview doc-card" id="licensePreviewCard" aria-label="Просмотр прав">
+                    <div class="license-header">
+                        <div class="license-title">Водительское удостоверение</div>
+                        <div class="license-country">ГИБДД</div>
+                    </div>
+
+                    <div class="license-grid">
+                        <div class="license-left">
+                            <div class="license-photo" id="licensePreviewPhoto">
+                                <div style="color:var(--muted-color);font-size:.9rem">Нет фото</div>
+                            </div>
+                        </div>
+                        <div class="license-right">
+                            <div class="license-data-row"><div class="license-data-label">ФИО</div><div class="license-data-value" id="l_fullname">—</div></div>
+                            <div class="license-data-row"><div class="license-data-label">Дата рожд.</div><div class="license-data-value" id="l_birth">—</div></div>
+                            <div class="license-data-row"><div class="license-data-label">Серия/№</div><div class="license-data-value" id="l_number">—</div></div>
+                            <div class="license-data-row"><div class="license-data-label">Действителен до</div><div class="license-data-value" id="l_expiry">—</div></div>
+
+                            <div class="license-categories" id="l_categories">
+                                <!-- categories inserted here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="license-footer">
+                        <canvas id="l_signature_view" width="100" height="25"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+/* Utility: show document form */
+function showDocument(type){
+    document.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.remove('active'));
+    if(type === 'passport'){
+        document.querySelector('.nav-buttons .nav-btn').classList.add('active');
+        document.getElementById('passportForm').classList.add('active');
+        document.getElementById('licenseForm').classList.remove('active');
+    } else {
+        document.querySelectorAll('.nav-buttons .nav-btn')[1].classList.add('active');
+        document.getElementById('licenseForm').classList.add('active');
+        document.getElementById('passportForm').classList.remove('active');
+    }
+}
+
+/* Photo upload and preview */
+function handlePhotoUpload(input, previewId){
+    if(!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e){
+        const preview = document.getElementById(previewId);
+        preview.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.alt = 'Photo';
+        preview.appendChild(img);
+
+        // also set corresponding preview card image
+        if(previewId === 'passportPhotoPreview'){
+            setPassportPreviewPhoto(e.target.result);
+        } else if(previewId === 'licensePhotoPreview'){
+            setLicensePreviewPhoto(e.target.result);
+        }
+    }
+    reader.readAsDataURL(file);
+}
+
+/* Signature pad code (supports touch and mouse) */
+function initSignaturePad(canvasId){
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+
+    let drawing = false;
+    let lastX = 0, lastY = 0;
+
+    function getPos(e){
+        const rect = canvas.getBoundingClientRect();
+        if(e.touches && e.touches.length){
+            return {x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top};
+        } else {
+            return {x: e.clientX - rect.left, y: e.clientY - rect.top};
+        }
+    }
+
+    function start(e){
+        e.preventDefault();
+        drawing = true;
+        const pos = getPos(e);
+        lastX = pos.x; lastY = pos.y;
+    }
+    function move(e){
+        if(!drawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        lastX = pos.x; lastY = pos.y;
+    }
+    function end(e){
+        drawing = false;
+    }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+
+    canvas.addEventListener('touchstart', start, {passive:false});
+    canvas.addEventListener('touchmove', move, {passive:false});
+    canvas.addEventListener('touchend', end);
+
+    // Make canvas crisp on high-DPI screens
+    function resizeCanvas(){
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.scale(dpr, dpr);
+        ctx.lineWidth = 2;
+    }
+    // initial resize
+    setTimeout(resizeCanvas, 50);
+    window.addEventListener('resize', resizeCanvas);
+}
+
+/* clear signature */
+function clearSignature(id){
+    const c = document.getElementById(id);
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0,0,c.width,c.height);
+}
+
+/* set preview photos */
+function setPassportPreviewPhoto(dataUrl){
+    const container = document.getElementById('passportPreviewPhoto');
+    container.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = dataUrl;
+    img.alt = 'passport photo';
+    container.appendChild(img);
+}
+function setLicensePreviewPhoto(dataUrl){
+    const container = document.getElementById('licensePreviewPhoto');
+    container.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = dataUrl;
+    img.alt = 'license photo';
+    container.appendChild(img);
+}
+
+/* Save document (fills preview and toggles view state) */
+function saveDocument(type){
+    if(type === 'passport'){
+        // gather fields
+        const surname = document.getElementById('passportSurname').value || '';
+        const name = document.getElementById('passportName').value || '';
+        const patron = document.getElementById('passportPatronymic').value || '';
+        const birth = document.getElementById('passportBirthDate').value || '';
+        const gender = document.getElementById('passportGender').value || '';
+        const number = document.getElementById('passportNumber').value || '';
+        const code = document.getElementById('passportCode').value || '';
+        const issuer = document.getElementById('passportIssuer').value || '';
+        const address = document.getElementById('passportAddress').value || '';
+
+        document.getElementById('p_fullname').textContent = (surname + ' ' + name + ' ' + patron).trim() || '—';
+        document.getElementById('p_birth').textContent = birth || '—';
+        document.getElementById('p_gender').textContent = gender || '—';
+        document.getElementById('p_number').textContent = number || '—';
+        document.getElementById('p_code').textContent = code || '—';
+        document.getElementById('p_issuer').textContent = issuer || '—';
+        document.getElementById('p_address').textContent = address || '—';
+
+        // copy signature to small view canvas
+        copySignatureToView('passportSignature', 'p_signature_view');
+
+        // hide create button and show view mode
+        document.getElementById('passportAction').style.display = 'none';
+        document.getElementById('passportViewMode').style.display = 'block';
+    } else if(type === 'license'){
+        const surname = document.getElementById('licenseSurname').value || '';
+        const name = document.getElementById('licenseName').value || '';
+        const patron = document.getElementById('licensePatronymic').value || '';
+        const birth = document.getElementById('licenseBirthDate').value || '';
+        const number = document.getElementById('licenseNumber').value || '';
+        const expiry = document.getElementById('licenseExpiryDate').value || '';
+
+        document.getElementById('l_fullname').textContent = (surname + ' ' + name + ' ' + patron).trim() || '—';
+        document.getElementById('l_birth').textContent = birth || '—';
+        document.getElementById('l_number').textContent = number || '—';
+        document.getElementById('l_expiry').textContent = expiry || '—';
+
+        // categories
+        const checked = Array.from(document.querySelectorAll('input[name="licenseCategory"]:checked')).map(i=>i.value);
+        const container = document.getElementById('l_categories');
+        container.innerHTML = '';
+        if(checked.length){
+            checked.forEach(c=>{
+                const el = document.createElement('div');
+                el.className = 'license-category';
+                el.textContent = c;
+                container.appendChild(el);
+            });
+        } else {
+            container.innerHTML = '<div style="color:var(--muted-color);font-size:.85rem">Нет категорий</div>';
+        }
+
+        copySignatureToView('licenseSignature', 'l_signature_view');
+
+        document.getElementById('licenseAction').style.display = 'none';
+        document.getElementById('licenseViewMode').style.display = 'block';
+    }
+
+    // make sure preview card updated with photos if they exist in upload previews
+    // (uploads already call setXPreviewPhoto)
+}
+
+/* edit document */
+function editDocument(type){
+    if(type === 'passport'){
+        document.getElementById('passportAction').style.display = 'block';
+        document.getElementById('passportViewMode').style.display = 'none';
+    } else {
+        document.getElementById('licenseAction').style.display = 'block';
+        document.getElementById('licenseViewMode').style.display = 'none';
+    }
+}
+
+/* copy full-size signature to small preview canvas */
+function copySignatureToView(srcCanvasId, dstCanvasId){
+    const src = document.getElementById(srcCanvasId);
+    const dst = document.getElementById(dstCanvasId);
+    if(!src || !dst) return;
+    const sctx = src.getContext('2d');
+    const dctx = dst.getContext('2d');
+    // clear dst
+    dctx.clearRect(0,0,dst.width,dst.height);
+
+    // draw scaled down
+    const dataUrl = src.toDataURL();
+    const img = new Image();
+    img.onload = function(){
+        // fit into dst
+        const scale = Math.min(dst.width / img.width, dst.height / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const x = (dst.width - w)/2;
+        const y = (dst.height - h)/2;
+        dctx.drawImage(img, x, y, w, h);
+    };
+    img.src = dataUrl;
+}
+
+/* Initialize signature pads */
+window.addEventListener('DOMContentLoaded', function(){
+    initSignaturePad('passportSignature');
+    initSignaturePad('licenseSignature');
+
+    // initialize preview signature canvases to be blank
+    clearSignature('p_signature_view');
+    clearSignature('l_signature_view');
+});
+</script>
+</body>
+</html>
